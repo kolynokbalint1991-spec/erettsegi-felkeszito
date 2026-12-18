@@ -2,7 +2,7 @@
 import { load, S, save, storageAvailable } from './store.js';
 import { loadAll } from './content.js';
 import { mascotHead } from './mascot.js';
-import { $, $$, esc, speak, renderMath, toast } from './util.js';
+import { $, $$, esc, speak, renderMath, toast, showFile, initDownloads } from './util.js';
 import { streak, xpLevel, dueMistakes } from './engine.js';
 import * as V from './views/index.js';
 import { isUnlocked, showLock } from './lock.js';
@@ -109,8 +109,16 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-speak]');
   if (b) { e.preventDefault(); if (!speak(b.dataset.speak)) toast('A böngésződ nem támogatja a felolvasást.'); }
 });
+// gyakorlati forrásfájlok: előnézet + letöltés + másolás (a letöltés beágyazva le lehet tiltva)
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="assets/files/"]');
+  if (!a || a.hasAttribute('data-direct') || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  showFile(a.getAttribute('href'));
+});
 
 async function start() {
+  initDownloads();
   load();
   if (!storageAvailable()) setTimeout(() => toast('Figyelem: a böngésző nem engedi a mentést (pl. privát mód). A haladásod nem marad meg.', 6000), 800);
   buildNav();
@@ -119,9 +127,12 @@ async function start() {
   window.__appStarted = true;
   window.addEventListener('hashchange', route);
   await route();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
-  }
+  // Some embedding contexts (sandboxed frames) forbid service workers and may even throw on access.
+  try {
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+    }
+  } catch (e) { console.warn('SW', e); }
 }
 start().catch(e => {
   console.error(e);

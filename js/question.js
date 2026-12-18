@@ -291,7 +291,7 @@ export function renderEssay(root, q, opts = {}) {
     ${q.ctx ? md(q.ctx) : ''}
     <div class="qtext">${md(q.q)}</div>
     ${q.guide && opts.mode !== 'exam' ? `<details class="exp-sec"><summary><b>🧭 Hogyan fogj hozzá? (felépítés, tippek)</b></summary>${md(q.guide)}</details>` : ''}
-    ${q.files ? `<div class="box info"><span class="box-title">📥 Forrásfájlok</span>${q.files.map(f => `<a class="btn sm sec" href="${esc(f.url)}" download>${esc(f.name)}</a>`).join(' ')}<p class="small muted mt">A feladatot a saját gépeden, valódi programban végezd el (pl. Word / LibreOffice, Excel / LibreOffice Calc, Python)!</p></div>` : ''}
+    ${q.files ? `<div class="box info"><span class="box-title">📥 Forrásfájlok</span>${q.files.map(f => `<a class="btn sm sec" href="${esc(f.url)}" download>📄 ${esc(f.name)}</a>`).join(' ')}<p class="small muted mt">A feladatot a saját gépeden, valódi programban végezd el (pl. Word / LibreOffice, Excel / LibreOffice Calc, Python)!</p></div>` : ''}
     <div class="field mt"><label for="essay">${q.practical ? 'Jegyzeteid (nem kötelező): mit csináltál meg, hol akadtál el?' : 'A te szöveged'}</label><textarea id="essay" rows="${q.practical ? 5 : 14}" placeholder="${q.practical ? 'Pl.: 1–4. kész, a diagramnál elakadtam…' : 'Itt írhatsz. A szöveget a program elmenti ezen az eszközön.'}">${esc(saved.text || '')}</textarea>
     <div class="wc" data-wc></div></div>
     ${opts.mode === 'exam' ? '' : `<div class="row"><button type="button" class="btn" data-eval>${q.practical ? 'Kész – ellenőrzöm a munkám' : 'Kész – értékelem magam'}</button><button type="button" class="btn sec" data-model>${q.practical ? 'Megoldás lépésről lépésre' : 'Mintamegoldás megtekintése'}</button></div>`}

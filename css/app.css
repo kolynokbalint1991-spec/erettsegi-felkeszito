@@ -115,6 +115,7 @@ hr{border:0;border-top:1px dashed var(--line2);margin:16px 0}
 label{font-weight:700}
 input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;width:100%;min-height:46px}
 textarea{min-height:140px;resize:vertical;line-height:1.55}
+.copybox{font-family:ui-monospace,Consolas,monospace;font-size:.82rem;white-space:pre;margin:8px 0 12px}
 input:focus,select:focus,textarea:focus{border-color:var(--rose);outline:none;box-shadow:0 0 0 3px var(--rose-l)}
 .field{margin-bottom:14px}
 .field>label{display:block;margin-bottom:5px}

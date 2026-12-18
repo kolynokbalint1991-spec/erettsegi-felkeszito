@@ -148,6 +148,11 @@ The validator checks schemas, unique ids, that every stated correct answer is ac
 2. The workflow `.github/workflows/deploy.yml` validates the content, then publishes the site files to the `gh-pages` branch (it can also be started by hand under *Actions*).
 3. GitHub Pages serves the `gh-pages` branch at `https://<user>.github.io/<repo>/`.
    If the site does not appear, check **Settings → Pages → Build and deployment → Source: Deploy from a branch → `gh-pages` / `(root)`**.
+   GitHub Pages needs a public repository on a free account.
+
+### Claude artifact build
+
+`node tools/build-artifact.mjs` writes a copy to `_artifact/` for hosting as a Claude artifact (a private claude.ai link). That copy loads KaTeX from `cdn.jsdelivr.net` (same pinned release, with SRI hashes) and Nunito from Google Fonts, and leaves out the manifest. In that sandboxed frame there is no service worker (no offline use, no install) and direct downloads are blocked: the app then offers saving through the host's download dialog when available, and always a copy-to-clipboard / paste-back backup and copyable practice files.
 
 ## Licenc / License
 

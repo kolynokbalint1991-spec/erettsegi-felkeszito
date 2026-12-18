@@ -1,7 +1,7 @@
 // Tanulási terv, haladás és jelvények, beállítások (export/import), vizsgainformációk és források
 import { S, save, exportData, importData, resetAll, isStorageOk } from '../store.js';
 import { LOCK, lockNow } from '../lock.js';
-import { esc, $, $$, dayKey, addDays, fmtDate, fmtDateShort, download, toast, confirmDialog, HU_DAYS, weekday } from '../util.js';
+import { esc, $, $$, dayKey, addDays, fmtDate, fmtDateShort, download, canDownload, isEmbedded, downloadErrorText, copyText, toast, confirmDialog, HU_DAYS, weekday } from '../util.js';
 import { md, inline } from '../md.js';
 import { allSubjects, subj, contentStats } from '../content.js';
 import { subjectProgress, estimate, GRADE_NAMES, masteryLevel, LEVELS, BADGES, xpLevel, streak, topicAccuracy } from '../engine.js';
@@ -57,25 +57,45 @@ export function settings(main) {
   main.innerHTML = `<h1>⚙️ Beállítások és mentés</h1>
   <div class="card"><h2>Profil és tanulási terv</h2><p>Név, bulldog neve, tantárgyak, vizsganapok, napi idő, célok.</p><a class="btn" href="#/kezdes">Módosítás</a></div>
   <div class="card"><h2>💾 Haladás mentése és visszatöltése</h2>
-   <p>A haladásod <b>csak ezen az eszközön, a böngészőben</b> tárolódik (automatikusan). Ha másik eszközre váltanál, vagy biztonsági mentést szeretnél, töltsd le a mentésfájlt, és a másik eszközön töltsd vissza.</p>
-   ${isStorageOk() ? '<p class="small" style="color:var(--ok)">✔ Az automatikus mentés működik.</p>' : '<p class="small" style="color:var(--bad)">⚠ A böngésző nem engedi az automatikus mentést (pl. privát böngészés). Használd a letöltést!</p>'}
-   <div class="row"><button class="btn" data-export>⬇ Mentés letöltése</button><label class="btn sec" for="imp">⬆ Mentés visszatöltése</label><input id="imp" type="file" accept=".json,application/json" class="hidden"></div>
+   <p>A haladásod <b>csak ezen az eszközön, a böngészőben</b> tárolódik (automatikusan). Ha másik eszközre váltanál, vagy biztonsági mentést szeretnél, mentsd el a haladásodat (letöltéssel vagy szövegként másolva), és a másik eszközön töltsd vissza.</p>
+   ${isStorageOk() ? '<p class="small" style="color:var(--ok)">✔ Az automatikus mentés működik.</p>' : '<p class="small" style="color:var(--bad)">⚠ A böngésző nem engedi az automatikus mentést (pl. privát böngészés). Mentsd el rendszeresen a haladásodat (lent)!</p>'}
+   <div class="row">${canDownload() ? '<button class="btn" data-export>⬇ Mentés letöltése</button>' : ''}<label class="btn sec" for="imp">⬆ Mentés visszatöltése fájlból</label><input id="imp" type="file" accept=".json,application/json" class="hidden"></div>
+   ${canDownload() ? '' : '<p class="small">Ezen az oldalon a fájlletöltés nem érhető el, ezért a mentést szövegként tudod elmenteni (lent).</p>'}
+   <details class="mt"${canDownload() ? '' : ' open'}><summary>Mentés szövegként (másolás és beillesztés)</summary>
+    <p class="small">Másold a mentést a vágólapra, és tedd el például egy jegyzetbe vagy e-mailbe. Visszatöltéskor illeszd be ide a teljes szöveget.</p>
+    <div class="row"><button class="btn sec" data-copyexp>📋 Mentés másolása vágólapra</button></div>
+    <label class="small mt" for="imptext">Mentés beillesztése:</label>
+    <textarea id="imptext" class="copybox" rows="5" placeholder='{"app":"erettsegi-felkeszito", …}'></textarea>
+    <div class="row"><button class="btn sec" data-imptext>⬆ Visszatöltés a beillesztett szövegből</button></div>
+   </details>
    <p data-impmsg class="small"></p></div>
-  <div class="card"><h2>📱 Telepítés a kezdőképernyőre</h2>
+  ${isEmbedded() ? '' : `<div class="card"><h2>📱 Telepítés a kezdőképernyőre</h2>
    <p><b>Android (Chrome):</b> menü (⋮) → „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”.<br><b>iPhone (Safari):</b> Megosztás gomb (□↑) → „Főképernyőhöz adás”.</p>
-   <p class="small muted">Telepítés után internet nélkül is használhatod (az első betöltés után).</p></div>
+   <p class="small muted">Telepítés után internet nélkül is használhatod (az első betöltés után).</p></div>`}
   ${LOCK.enabled ? `<div class="card"><h2>🔒 Jelszavas védelem</h2><p>Az oldal jelszóval védett. Ezen az eszközön a böngésző megjegyezte a belépést. Ha mások is használják ezt az eszközt, zárold le az oldalt – a következő megnyitáskor újra kérni fogja a jelszót. A haladásod megmarad.</p><button class="btn sec" data-lock>🔒 Zárolás ezen az eszközön</button></div>` : ''}
-  <div class="card"><h2>🧹 Újrakezdés</h2><p>Minden haladás törlése ezen az eszközön. Előtte érdemes letölteni a mentést!</p><button class="btn sec" data-reset>Minden adat törlése</button></div>
+  <div class="card"><h2>🧹 Újrakezdés</h2><p>Minden haladás törlése ezen az eszközön. Előtte érdemes elmenteni a haladást!</p><button class="btn sec" data-reset>Minden adat törlése</button></div>
   <div class="card small muted"><h2>Adatvédelem</h2><p>Az alkalmazás nem küld adatot sehová, nincs fiók, nincs reklám, nincs követés. Minden a saját böngésződben marad.</p></div>`;
   $('[data-lock]')?.addEventListener('click', () => lockNow());
-  $('[data-export]').addEventListener('click', () => { download(`erettsegi-mentes-${dayKey()}.json`, exportData(), 'application/json'); toast('Mentés letöltve!'); });
+  $('[data-export]')?.addEventListener('click', async () => {
+    try { const r = await download(`erettsegi-mentes-${dayKey()}.json`, exportData(), 'application/json'); toast(r === 'saved' ? 'Mentés letöltve!' : 'A mentés letöltése elindult.'); }
+    catch (e) { toast(downloadErrorText(e)); }
+  });
+  const restore = async (text) => {
+    if (!(await confirmDialog('A visszatöltés felülírja a jelenlegi haladást ezen az eszközön. Folytatod?', 'Igen, visszatöltöm'))) return;
+    const out = (html) => { const el = $('[data-impmsg]'); if (el) el.innerHTML = html; };
+    try { importData(text); out('<span style="color:var(--ok)">✔ Sikeres visszatöltés!</span>'); toast('Haladás visszatöltve!'); setTimeout(() => location.hash = '#/', 800); }
+    catch (err) { out(`<span style="color:var(--bad)">${esc(err.message)}</span>`); toast(err.message, 5000); }
+  };
   $('#imp').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     if (f.size > 8e6) { $('[data-impmsg]').textContent = 'Ez a fájl túl nagy ahhoz, hogy mentés legyen.'; return; }
-    const text = await f.text();
-    if (!(await confirmDialog('A visszatöltés felülírja a jelenlegi haladást ezen az eszközön. Folytatod?', 'Igen, visszatöltöm'))) return;
-    try { importData(text); $('[data-impmsg]').innerHTML = '<span style="color:var(--ok)">✔ Sikeres visszatöltés!</span>'; toast('Haladás visszatöltve!'); setTimeout(() => location.hash = '#/', 800); }
-    catch (err) { $('[data-impmsg]').innerHTML = `<span style="color:var(--bad)">${esc(err.message)}</span>`; }
+    await restore(await f.text());
+  });
+  $('[data-copyexp]').addEventListener('click', async () => { if (await copyText(exportData(), 'A mentésed (szövegként)')) toast('Mentés a vágólapra másolva!'); });
+  $('[data-imptext]').addEventListener('click', async () => {
+    const text = $('#imptext').value.trim();
+    if (!text) { $('[data-impmsg]').textContent = 'Előbb illeszd be a mentés szövegét a mezőbe.'; return; }
+    await restore(text);
   });
   $('[data-reset]').addEventListener('click', async () => {
     if (await confirmDialog('Biztosan törölsz minden haladást? Ez nem vonható vissza.', 'Igen, törlöm')) { resetAll(); toast('Minden adat törölve.'); location.hash = '#/kezdes'; }
