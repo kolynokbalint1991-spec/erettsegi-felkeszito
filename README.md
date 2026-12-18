@@ -42,6 +42,9 @@ Nem egyszerű kvíz, hanem egy „digitális magántanár”: az alapoktól tan�
 - **iPhone (Safari):** Megosztás gomb → *Hozzáadás a Főképernyőhöz*.
 - **Android (Chrome):** ⋮ menü → *Alkalmazás telepítése* / *Hozzáadás a kezdőképernyőhöz*.
 
+**Jelszó:** az oldal jelszóval védett (a jelszót a repó tulajdonosától kapod). Egy eszközön elég egyszer beírni, a böngésző megjegyzi; a **Beállítások → „Zárolás ezen az eszközön”** gombbal újra lezárható.
+> ℹ️ Ez a védelem az illetéktelen, véletlen használatot akadályozza meg. Mivel a GitHub Pages statikus tárhely, a tananyag fájljai technikailag nyilvánosak (a nyilvános repóban is) – titkos adatot ne tegyél az oldalra. A haladásod ettől független: az csak a saját eszközödön tárolódik.
+
 **Haladás mentése:** minden adat a böngésző helyi tárhelyén (localStorage) van. Ha másik eszközre váltasz, vagy törlöd a böngészési adatokat, előtte a **Beállítások → „Mentés letöltése”** gombbal ments egy fájlt, és a másik eszközön a **„Mentés visszatöltése”** gombbal töltsd vissza.
 
 ## Tartalom és források
@@ -76,6 +79,7 @@ js/
   md.js                 mini-markdown (+ KaTeX math, diagrams, boxes, TTS buttons)
   diagrams.js           SVG diagrams (plots, Venn, number line, map sketch …)
   mascot.js             the French bulldog (original SVG, many poses)
+  lock.js               password lock screen
   views/                screens
 data/
   official.js           official exam facts + sources + coverage notes
@@ -88,6 +92,7 @@ tools/
   validate.mjs          content validator (runs in CI)
   update-sw.mjs         regenerates the service worker precache list + version
   make-icons.mjs        renders the icons from the mascot SVG (needs Playwright)
+  set-password.mjs      sets / disables the password lock
 ```
 
 ### Run locally
@@ -122,6 +127,11 @@ Every practice question needs `h` (≥ 2 hints), `steps`, `exp`, `simple`; optio
 Markdown extras: `$…$` / `$$…$$` math, `:::tip|info|ok|warn|ex|exam|mem|poem … :::` boxes, `@@plot {json}` diagrams, `[[en:text]]` speak buttons, tables, fenced code.
 
 To add a subject: create `data/<id>.js`, add it to `SUBJECT_LIST` and `loadAll` in `js/content.js`, and to `SUBJECTS` in `tools/validate.mjs`.
+
+### Password lock
+
+`js/lock.js` contains only a salted SHA-256 hash of the password (never the password itself).
+Change it with `node tools/set-password.mjs <new password>`, or disable the lock with `node tools/set-password.mjs --off`, then run `node tools/update-sw.mjs`. This is a convenience lock, not real access control (static hosting serves every file publicly).
 
 ### Before committing
 

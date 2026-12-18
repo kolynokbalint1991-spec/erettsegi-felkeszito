@@ -1,5 +1,6 @@
 // Tanulási terv, haladás és jelvények, beállítások (export/import), vizsgainformációk és források
 import { S, save, exportData, importData, resetAll, isStorageOk } from '../store.js';
+import { LOCK, lockNow } from '../lock.js';
 import { esc, $, $$, dayKey, addDays, fmtDate, fmtDateShort, download, toast, confirmDialog, HU_DAYS, weekday } from '../util.js';
 import { md, inline } from '../md.js';
 import { allSubjects, subj, contentStats } from '../content.js';
@@ -63,8 +64,10 @@ export function settings(main) {
   <div class="card"><h2>📱 Telepítés a kezdőképernyőre</h2>
    <p><b>Android (Chrome):</b> menü (⋮) → „Alkalmazás telepítése” vagy „Hozzáadás a kezdőképernyőhöz”.<br><b>iPhone (Safari):</b> Megosztás gomb (□↑) → „Főképernyőhöz adás”.</p>
    <p class="small muted">Telepítés után internet nélkül is használhatod (az első betöltés után).</p></div>
+  ${LOCK.enabled ? `<div class="card"><h2>🔒 Jelszavas védelem</h2><p>Az oldal jelszóval védett. Ezen az eszközön a böngésző megjegyezte a belépést. Ha mások is használják ezt az eszközt, zárold le az oldalt – a következő megnyitáskor újra kérni fogja a jelszót. A haladásod megmarad.</p><button class="btn sec" data-lock>🔒 Zárolás ezen az eszközön</button></div>` : ''}
   <div class="card"><h2>🧹 Újrakezdés</h2><p>Minden haladás törlése ezen az eszközön. Előtte érdemes letölteni a mentést!</p><button class="btn sec" data-reset>Minden adat törlése</button></div>
   <div class="card small muted"><h2>Adatvédelem</h2><p>Az alkalmazás nem küld adatot sehová, nincs fiók, nincs reklám, nincs követés. Minden a saját böngésződben marad.</p></div>`;
+  $('[data-lock]')?.addEventListener('click', () => lockNow());
   $('[data-export]').addEventListener('click', () => { download(`erettsegi-mentes-${dayKey()}.json`, exportData(), 'application/json'); toast('Mentés letöltve!'); });
   $('#imp').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;

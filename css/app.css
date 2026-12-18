@@ -320,3 +320,11 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid var(--pink);back
 .sheet th{background:#fbeef3;font-weight:800}
 .print-only{display:none}
 @media print{.topbar,.sidenav,.bottomnav,.helpbar,.btn{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none}}
+
+/* zárolóképernyő */
+body.locked .sidenav,body.locked .bottomnav,body.locked .topbar-stats{display:none}
+body.locked #app{grid-template-columns:minmax(0,1fr)}
+.lockcard{max-width:440px;margin:24px auto}
+.lockdog{width:160px;margin:0 auto 6px}
+.lockcard .field{text-align:left}
+.lockcard input[type=password]{font-size:1.4rem;letter-spacing:.3em;text-align:center}

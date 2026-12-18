@@ -5,6 +5,7 @@ import { mascotHead } from './mascot.js';
 import { $, $$, esc, speak, renderMath, toast } from './util.js';
 import { streak, xpLevel, dueMistakes } from './engine.js';
 import * as V from './views/index.js';
+import { isUnlocked, showLock } from './lock.js';
 
 const NAV = [
   { sec: 'Tanulás' },
@@ -113,6 +114,7 @@ async function start() {
   load();
   if (!storageAvailable()) setTimeout(() => toast('Figyelem: a böngésző nem engedi a mentést (pl. privát mód). A haladásod nem marad meg.', 6000), 800);
   buildNav();
+  if (!isUnlocked()) await showLock($('#main'));
   await loadAll();
   window.__appStarted = true;
   window.addEventListener('hashchange', route);

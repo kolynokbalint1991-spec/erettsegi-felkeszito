@@ -1,7 +1,7 @@
 // Service worker: offline működés. Minden útvonal relatív, így a GitHub Pages alútvonalán (/repo-nev/) is működik.
 // A VERSION és a PRECACHE lista automatikusan frissül: node tools/update-sw.mjs (a validátor ellenőrzi, hogy naprakész-e).
 // @precache-start
-const VERSION = '61d5e1c78d49';
+const VERSION = '21f4af0dedc3';
 const PRECACHE = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ const PRECACHE = [
   'js/content.js',
   'js/diagrams.js',
   'js/engine.js',
+  'js/lock.js',
   'js/mascot.js',
   'js/md.js',
   'js/planner.js',

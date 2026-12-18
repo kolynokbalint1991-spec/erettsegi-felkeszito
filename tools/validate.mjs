@@ -214,6 +214,12 @@ const man = JSON.parse(readFileSync(join(root, 'manifest.webmanifest'), 'utf8'))
 for (const ic of man.icons) if (!existsSync(join(root, ic.src))) err('manifest', `hiányzó ikon: ${ic.src}`);
 if (/(^|["'(\s])\/(js|css|data|assets|vendor)\//.test(readFileSync(join(root, 'index.html'), 'utf8'))) err('index.html', 'abszolút útvonal – GitHub Pages alútvonalon nem működne');
 
+// Jelszavas védelem: ha be van kapcsolva, érvényes SHA-256 lenyomat kell (a jelszó maga ne legyen a fájlban).
+{
+  const { LOCK } = await imp('js/lock.js');
+  if (LOCK.enabled && !/^[0-9a-f]{64}$/.test(LOCK.hash)) err('js/lock.js', 'érvénytelen jelszó-lenyomat – futtasd: node tools/set-password.mjs <jelszó>');
+}
+
 // A kabala soha nem rózsaszín: a bunda, a fül és a szem színe nem lehet rózsaszín/piros árnyalatú és telített.
 const mascot = readFileSync(join(root, 'js/mascot.js'), 'utf8');
 function hsl(hex) { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); const l = (mx + mn) / 2; const d = mx - mn; const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)); let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return { h, s, l }; }
