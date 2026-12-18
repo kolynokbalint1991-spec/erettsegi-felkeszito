@@ -144,10 +144,10 @@ The validator checks schemas, unique ids, that every stated correct answer is ac
 
 ### Deployment (GitHub Pages)
 
-1. Push the repository to GitHub (branch `main`).
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. The workflow `.github/workflows/deploy.yml` validates the content and publishes the site on every push to `main` (it can also be started by hand under *Actions*).
-4. The site appears at `https://<user>.github.io/<repo>/`.
+1. Push to the `main` branch.
+2. The workflow `.github/workflows/deploy.yml` validates the content, then publishes the site files to the `gh-pages` branch (it can also be started by hand under *Actions*).
+3. GitHub Pages serves the `gh-pages` branch at `https://<user>.github.io/<repo>/`.
+   If the site does not appear, check **Settings → Pages → Build and deployment → Source: Deploy from a branch → `gh-pages` / `(root)`**.
 
 ## Licenc / License
 
