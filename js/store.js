@@ -74,6 +74,14 @@ export function save(now = false) {
   if (now) doSave(); else saveTimer = setTimeout(doSave, 250);
 }
 export function isStorageOk() { return storageOk; }
+// Megkéri a böngészőt, hogy tárhelyszűkében se törölje a mentett haladást.
+// (Chrome és Safari maga dönt róla, kérdés nélkül; Firefox egyszer rákérdezhet.)
+export function requestPersist() {
+  try {
+    const st = navigator.storage;
+    if (st && st.persist && st.persisted) st.persisted().then(ok => ok || st.persist()).catch(() => {});
+  } catch { /* nem támogatott vagy nem engedélyezett */ }
+}
 window.addEventListener('beforeunload', () => save(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(true); });
 

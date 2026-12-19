@@ -1,5 +1,5 @@
 // Belépési pont: betöltés, útvonalválasztás (hash alapú – GitHub Pages alútvonalon is működik), navigáció.
-import { load, S, save, storageAvailable } from './store.js';
+import { load, S, save, storageAvailable, requestPersist } from './store.js';
 import { loadAll } from './content.js';
 import { mascotHead } from './mascot.js';
 import { $, $$, esc, speak, renderMath, toast, showFile, initDownloads } from './util.js';
@@ -124,6 +124,7 @@ async function start() {
   buildNav();
   if (!isUnlocked()) await showLock($('#main'));
   await loadAll();
+  if (S().profile.setupDone) requestPersist();
   window.__appStarted = true;
   window.addEventListener('hashchange', route);
   await route();

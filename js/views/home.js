@@ -1,5 +1,5 @@
 // Főoldal (vezérlőpult), első beállítás, menü
-import { S, save, OFFICIAL_DATES_2027 } from '../store.js';
+import { S, save, OFFICIAL_DATES_2027, requestPersist } from '../store.js';
 import { esc, $, $$, dayKey, fmtDate, toast } from '../util.js';
 import { allSubjects, subj, topic } from '../content.js';
 import { subjectProgress, estimate, GRADE_NAMES, gapAnalysis, dueMistakes, dailyChallenge, BADGES, xpLevel, nextTopic, topicAction, streak } from '../engine.js';
@@ -126,7 +126,7 @@ export function onboarding(main) {
     subs.forEach(x => { const d = $(`#d-${x.id}`).value; if (d) p.examDates[x.id] = d; p.level[x.id] = $(`#l-${x.id}`).value; p.target[x.id] = Number($(`#t-${x.id}`).value); });
     const first = !p.setupDone; p.setupDone = true;
     s.days[dayKey()] && delete s.days[dayKey()].plan;
-    save(true);
+    save(true); requestPersist();
     toast('Elmentve! Elkészült a tanulási terved. 💗');
     location.hash = first ? '#/targyak' : '#/';
   });
