@@ -1,0 +1,13 @@
+﻿id;konyv_id;olvaso;datum;visszahozta
+1;1;Anna;2026-09-02;igen
+2;6;Bálint;2026-09-03;igen
+3;2;Csenge;2026-09-05;nem
+4;1;Dávid;2026-09-10;igen
+5;8;Anna;2026-09-12;nem
+6;4;Emese;2026-09-15;igen
+7;6;Csenge;2026-09-20;nem
+8;5;Bálint;2026-09-21;igen
+9;1;Emese;2026-09-25;nem
+10;9;Dávid;2026-10-01;nem
+11;7;Anna;2026-10-02;igen
+12;6;Dávid;2026-10-05;nem
